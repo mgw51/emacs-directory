@@ -633,13 +633,16 @@ registration."
          (python-mode . lsp-deferred))
   :custom
   ;; C++
-  (lsp-clangd-version "22.1.6" "Keep this up-to-date with current stable release because the default version is quite old.")
+  (lsp-clangd-version "23.1.0" "Keep this up-to-date with current stable release because the default version is quite old.")
   (lsp-prefer-flymake nil "Use flycheck instead")
   (lsp-auto-guess-root t "Uses projectile, when available")
   (lsp-auto-configure t)
-  (lsp-enable-on-type-formatting nil "Disable LSP's attempts to format code")
-  (read-process-output-max (* 1024 1024 10) "Increase the process output max because code servers may return large amounts of data"))
-
+  (lsp-enable-on-type-formatting nil "Disable LSP's attempts to format code") ; global
+  (read-process-output-max (* 1024 1024 10) "Increase the process output max because code servers may return large amounts of data")
+  :config
+  (when (boundp 'lsp-clients-clangd-args)
+    ;; Reduce logging sent to *clangd::stderr* buffer
+    (add-to-list 'lsp-clients-clangd-args "--log=error")))
 
 (use-package lsp-ui
   :after lsp-mode
