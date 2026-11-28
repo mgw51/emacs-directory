@@ -600,19 +600,6 @@ registration."
                                     :test-dir "test"
                                     :src-dir "src"))
 
-;; (with-eval-after-load 'lsp-mode
-;;   ;; Tell lsp-mode that v-mode buffers are the "v" language
-;;   (add-to-list 'lsp-language-id-configuration '(v-mode . "v"))
-;;   ;; Now register the client
-;;   (lsp-register-client
-;;    (make-lsp-client
-;;     :new-connection (lsp-stdio-connection
-;;                      (lambda () (list (expand-file-name "~/.local/bin/vls"))))
-;;     :activation-fn (lsp-activate-on "v")
-;;     :major-modes '(v-mode)
-;;     :language-id "v"
-;;     :server-id 'vls)))
-
 (use-package lsp-mode
   ;;; See: https://emacs-lsp.github.io/lsp-mode/
   :bind-keymap ("C-c l" . lsp-command-map)
@@ -630,7 +617,8 @@ registration."
                          (setq-local lsp-command-map (copy-keymap lsp-command-map)) ; make a "local" copy of the keymap
                          (define-key lsp-command-map
                                      (kbd "o") #'lsp-clangd-find-other-file)))) ; assign the binding on the copy
-         (python-mode . lsp-deferred))
+         (python-mode . lsp-deferred)
+         (v-mode . lsp-deferred))
   :custom
   ;; C++
   (lsp-clangd-version "23.1.0" "Keep this up-to-date with current stable release because the default version is quite old.")
@@ -642,7 +630,30 @@ registration."
   :config
   (when (boundp 'lsp-clients-clangd-args)
     ;; Reduce logging sent to *clangd::stderr* buffer
-    (add-to-list 'lsp-clients-clangd-args "--log=error")))
+    (add-to-list 'lsp-clients-clangd-args "--log=error"))
+
+  ;; V language server: vls (https://github.com/vlang/vls).
+  ;; Install with `v ls --install', or build with `v .' in the vls checkout and
+  ;; put the binary on PATH.  Falls back to ~/.local/bin/vls.  Set VLS_V_COMMAND
+  ;; in the environment if `v' itself is not on PATH.  Per-project settings go
+  ;; in vls.json in the project root.
+  (defun mw-vls-command ()
+    "Return the command list used to start vls."
+    (list (or (executable-find "vls")
+              (expand-file-name "~/.local/bin/vls"))))
+  ;; The server-id must not be `vls': lsp-vetur.el (Vue) already registers that
+  ;; id, and the later registration silently replaces ours.
+  ;; lsp-mode already maps v-mode to "v".  lsp-v.el registers a v-analyzer
+  ;; client at priority 1 (and a v-ls client that only activates on "V", so it
+  ;; never fires), so ours needs a higher priority to win.
+  (lsp-register-client
+   (make-lsp-client
+    :new-connection (lsp-stdio-connection #'mw-vls-command)
+    :activation-fn (lsp-activate-on "v")
+    :major-modes '(v-mode)
+    :language-id "v"
+    :priority 2
+    :server-id 'v-vls)))
 
 (use-package lsp-ui
   :after lsp-mode
