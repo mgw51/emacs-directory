@@ -759,8 +759,16 @@ registration."
   :ensure t
   :chords (:map v-mode-map
                 ("pq" . mw-insert-curly-braces))
+  :preface
+  (defun mw-disable-v-load-tags (orig-fn &rest args)
+    "Advice function called around v-load-tags to prevent that function from being called.
+
+This is desirable when a V lsp server is active.  v-mode automatically
+calls `v-load-tags' after a v file is loaded.  This is redundant and
+these files can grow quite large, when present."
+    (message "Skipping `v-load-tags'... (advised)"))
   :config
-  (push '(v-mode "*.v") semantic-symref-filepattern-alist))
+  (advice-add 'v-load-tags :around #'mw-disable-v-load-tags))
 
 (use-package elixir-mode
   :hook #'lsp-deferred)
