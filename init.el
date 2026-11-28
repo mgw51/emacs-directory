@@ -786,6 +786,9 @@ redundant, so keep only the formatting step."
     (remove-hook 'after-save-hook #'v-after-save-hook t)
     (add-hook 'after-save-hook #'v-format-buffer nil t))
   :hook (v-mode . mw-v-mode-setup)
+  :custom
+  (lsp-inlay-hint-enable t "May include type hints, parameter-name hints, or other hints.")
+  (lsp-semantic-tokens-enable t "Override normal v-mode highlighting in favor of highlighting information sent by the lsp server.")
   :config
   (advice-add 'v-load-tags :around #'mw-disable-v-load-tags))
 
