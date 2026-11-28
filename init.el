@@ -767,6 +767,14 @@ This is desirable when a V lsp server is active.  v-mode automatically
 calls `v-load-tags' after a v file is loaded.  This is redundant and
 these files can grow quite large, when present."
     (message "Skipping `v-load-tags'... (advised)"))
+  (defun mw-v-mode-setup ()
+    "Replace v-mode's save hook with one that only formats the buffer.
+`v-after-save-hook' formats the buffer and then rebuilds a ctags TAGS file
+over the project and vlib on every save.  The language server makes that
+redundant, so keep only the formatting step."
+    (remove-hook 'after-save-hook #'v-after-save-hook t)
+    (add-hook 'after-save-hook #'v-format-buffer nil t))
+  :hook (v-mode . mw-v-mode-setup)
   :config
   (advice-add 'v-load-tags :around #'mw-disable-v-load-tags))
 
